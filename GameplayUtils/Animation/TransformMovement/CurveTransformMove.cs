@@ -7,8 +7,6 @@ namespace  AmoaebaUtils
 {
     public class CurveTransformMove : TransformMovement
     {
-      
-
         [SerializeField]
         private PhysicsAnimationCurve XCurve = new PhysicsAnimationCurve();
         
@@ -24,12 +22,12 @@ namespace  AmoaebaUtils
         [SerializeField]
         public BoolVector3 overrideAxisMultipliers = new BoolVector3(false,false,false);
 
-        private float elapsedTime = 0;
-        private float maxTime;
+        protected float _elapsedTime = 0;
+        protected float _maxTime;
 
         private void Awake()
         {
-            maxTime = Mathf.Max(XCurve.Duration,
+            _maxTime = Mathf.Max(XCurve.Duration,
                                 YCurve.Duration,
                                 ZCurve.Duration);
             SetAxisMultiplier(this.AxisMultipliers);
@@ -48,21 +46,42 @@ namespace  AmoaebaUtils
             float deltaTime = GetDeltaTime();
             float actualTime = Time.deltaTime;
             
-            elapsedTime = (elapsedTime + GetDeltaTime()) % maxTime;
-            Vector3 position = new Vector3(XCurve.Evaluate(transform.position.x,elapsedTime, GetDeltaTime()),
-                                           YCurve.Evaluate(transform.position.y,elapsedTime, GetDeltaTime()),
-                                           ZCurve.Evaluate(transform.position.z,elapsedTime, GetDeltaTime()));
+            _elapsedTime = (_elapsedTime + deltaTime) % _maxTime;
+            Vector3 position = CalculatePosition();
                                            
-            Quaternion rotation = Quaternion.Euler(inheritRotations.x? transform.localRotation.eulerAngles.x : 0,
-                                                   inheritRotations.y? transform.localRotation.eulerAngles.y : 0,
-                                                   inheritRotations.z? transform.localRotation.eulerAngles.z : 0);
+            Quaternion rotation = CalculateRotation();
 
             transform.position = transform.position + rotation * (position - transform.position);
         }
 
+        protected Vector3 CalculatePosition()
+        {
+            float deltaTime = GetDeltaTime();
+            return new Vector3(XCurve.Evaluate(transform.position.x,_elapsedTime, deltaTime),
+                                           YCurve.Evaluate(transform.position.y,_elapsedTime, deltaTime),
+                                           ZCurve.Evaluate(transform.position.z,_elapsedTime, deltaTime));
+        }
+
+        protected Quaternion CalculateRotation()
+        {
+            return Quaternion.Euler(inheritRotations.x? transform.localRotation.eulerAngles.x : 0,
+                                    inheritRotations.y? transform.localRotation.eulerAngles.y : 0,
+                                    inheritRotations.z? transform.localRotation.eulerAngles.z : 0);
+        }
+
         public override void SetElapsedTime(float elapsed) 
         {
-            elapsedTime = elapsed % maxTime;
+            _elapsedTime = elapsed % _maxTime;
+        }
+
+        public override float GetElapsedTime()
+        {
+            return _elapsedTime;
+        }
+
+        public override float GetMaxTime()
+        {
+            return _maxTime;
         }
     }
 }

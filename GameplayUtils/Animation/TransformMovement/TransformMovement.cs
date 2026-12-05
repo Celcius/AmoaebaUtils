@@ -8,12 +8,15 @@ public abstract class TransformMovement : MonoBehaviour
 {
 
     [SerializeField]
-    private bool canMove = true;
+    private bool _canMove = true;
+
+    [SerializeField]
+    private bool _destroyOnEnd = false;
 
     public  bool CanMove 
     { 
-        get { return canMove; }
-        set { canMove = value; }
+        get { return _canMove; }
+        set { _canMove = value; }
     } 
 
     protected Vector3 axisMultipliers = Vector3.one;
@@ -36,6 +39,11 @@ public abstract class TransformMovement : MonoBehaviour
             return;
         }    
         Move();
+
+        if(_destroyOnEnd && IsEnd())
+        {
+            Destroy(gameObject);
+        }
     }
 
     protected abstract void Move();
@@ -44,5 +52,13 @@ public abstract class TransformMovement : MonoBehaviour
     {
          return Time.deltaTime;
     }
+
+    public bool IsEnd()
+    {
+        return GetElapsedTime() >= GetMaxTime();
+    }
+
+    public abstract float GetElapsedTime();
+    public abstract float GetMaxTime();
 }
 }

@@ -1,30 +1,72 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using AmoaebaUtils;
+using Codice.Client.Common.GameUI;
 
 namespace AmoaebaUtils
 {
-public class FadeDestroyAfter : DestroyAfter
+public class FadeDestroyAfter : TimedOperation
 {
     [SerializeField]
-    private SpriteRenderer spriteRenderer;
+    private Graphic[] _graphics;
 
     [SerializeField]
-    private AnimationCurve fadeTime;
-    
-    protected override void OnElapsed(float elapsed)
+    private PhysicsAnimationCurve fadeCurve;
+
+    [SerializeField]
+    private bool _destroyOnEnd = true;
+
+    private void Awake()
     {
-        if(spriteRenderer == null || fadeTime.keys.Length == 0)
+        if(GetEndTime() == 0)
         {
-            return;
+            DestroySelf();
         }
-        float ratio = Mathf.Clamp01(elapsed/timeToDestroy);
-        float alpha = fadeTime.Evaluate(ratio);
-        
-        Color color = spriteRenderer.color;
-        color.a = alpha;
-        spriteRenderer.color = color;
     }
+
+    protected override void OnEndTime()
+    {
+        if(_destroyOnEnd)
+        {
+            DestroySelf();        
+        }
+        
+    }
+
+    protected override float GetDeltaTime()
+    {
+        return Time.deltaTime;
+    }
+
+
+    protected override float GetEndTime()
+    {
+        return fadeCurve.Duration;
+    }
+
+    protected override void SetOnElapsed(float elapsed)
+    {
+        foreach(Graphic graphic in _graphics)
+        {
+            if(graphic == null)
+            {
+                continue;
+            }    
+            Color color = graphic.color;
+
+            float alpha = fadeCurve.Evaluate(color.a, elapsed, GetDeltaTime());
+        
+            color.a = alpha;
+            graphic.color = color;
+        }
+    }
+
+    protected virtual void DestroySelf()
+    {
+        Destroy(this.gameObject);
+    }
+
 }
 }

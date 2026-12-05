@@ -11,9 +11,9 @@ public class PhysicsAnimationCurve
     public enum PhysicsType
     {
         None,
-        Position,
-        PositionOffset,
-        Velocity,
+        Value, // Works as absolute value from evaluate
+        Offset, // returns an offset to the prev position
+        Velocity, // calculates value as velocity increment using delta time
     }
 
     public float Duration
@@ -60,9 +60,9 @@ public class PhysicsAnimationCurve
         {
             case  PhysicsType.None:
                 return prevValue;
-            case  PhysicsType.Position:
+            case  PhysicsType.Value:
                 return evaluatedValue * AxisMultiplier + Offset;
-            case  PhysicsType.PositionOffset:
+            case  PhysicsType.Offset:
                 return prevValue + evaluatedValue * AxisMultiplier + Offset;
             case  PhysicsType.Velocity:
                 return prevValue + evaluatedValue * deltaTime * AxisMultiplier + Offset;

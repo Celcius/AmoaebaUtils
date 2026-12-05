@@ -4,29 +4,22 @@ using UnityEngine;
 
 namespace AmoaebaUtils
 {
-public class DestroyAfter : MonoBehaviour
+public class DestroyAfter : TimedOperation
 {
     [SerializeField]
-    protected float timeToDestroy;
-
-    private float elapsed = 0;
+    protected float _timeToDestroy;
 
     void Awake()
     {
-        if(timeToDestroy == 0)
+        if(_timeToDestroy == 0)
         {
             DestroySelf();
         }
     }
 
-        void Update()
+    protected override void OnEndTime()
     {
-        elapsed += GetDeltaTime();
-        if(timeToDestroy <= elapsed)
-        {
-            DestroySelf();
-        }
-        OnElapsed(elapsed);
+        DestroySelf();
     }
 
     protected virtual void DestroySelf()
@@ -34,14 +27,19 @@ public class DestroyAfter : MonoBehaviour
         Destroy(this.gameObject);
     }
 
-    protected virtual float GetDeltaTime()
+    protected override float GetDeltaTime()
     {
         return Time.deltaTime;
     }
 
-    protected virtual void OnElapsed(float elapsed)
+    protected override void SetOnElapsed(float elapsed)
     {
 
+    }
+
+    protected override float GetEndTime()
+    {
+        return _timeToDestroy;
     }
 }
 }
